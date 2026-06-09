@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Adactin Hotel Sanity Suite" verbose="1" parallel="tests" thread-count="2">
+
+    <listeners>
+        <listener class-name="com.adactin.listeners.TestListener"/>
+    </listeners>
+
+    <test name="Sanity Tests - Chrome">
+        <parameter name="browser" value="chrome"/>
+        <classes>
+            <class name="com.adactin.runners.SanityTestRunner"/>
+        </classes>
+    </test>
+
+    <test name="Sanity Tests - Firefox">
+        <parameter name="browser" value="firefox"/>
+        <classes>
+            <class name="com.adactin.runners.SanityTestRunner"/>
+        </classes>
+    </test>
+</suite>

@@ -1,0 +1,57 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+*.class
+*.log
+
+# Eclipse
+bin/
+*.launch
+
+# NetBeans
+nbproject/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+*.log
+
+# Reports
+allure-results/
+allure-report/
+extent-reports/
+screenshots/
+
+# Test Data Output
+testdata/output/
+
+# Downloads
+downloads/
+
+# TestNG output
+test-output/
+
+# Environment
+.env
+*.properties.bak
+test-output/

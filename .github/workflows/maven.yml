@@ -1,0 +1,141 @@
+name: Adactin Hotel Automation Framework CI/CD
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Test suite to run'
+        required: true
+        default: 'smoke'
+        type: choice
+        options:
+          - smoke
+          - sanity
+          - regression
+      browser:
+        description: 'Browser for execution'
+        required: true
+        default: 'chrome'
+        type: choice
+        options:
+          - chrome
+          - firefox
+          - edge
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        browser: [chrome, firefox, edge]
+      fail-fast: false
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: maven
+
+    - name: Setup Chrome
+      uses: browser-actions/setup-chrome@v1
+      if: matrix.browser == 'chrome'
+
+    - name: Setup Firefox
+      uses: browser-actions/setup-firefox@v1
+      if: matrix.browser == 'firefox'
+
+    - name: Setup Edge
+      uses: browser-actions/setup-edge@v1
+      if: matrix.browser == 'edge'
+
+    - name: Cache Maven dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.m2
+        key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+        restore-keys: ${{ runner.os }}-m2
+
+    - name: Build with Maven
+      run: mvn clean compile -DskipTests
+
+    - name: Run Tests
+      run: |
+        SUITE_FILE="testng.xml"
+        if [[ "${{ github.event.inputs.suite }}" == "smoke" ]]; then
+          SUITE_FILE="testng-smoke.xml"
+        elif [[ "${{ github.event.inputs.suite }}" == "sanity" ]]; then
+          SUITE_FILE="testng-sanity.xml"
+        fi
+        mvn clean test \
+          -DsuiteXmlFile=$SUITE_FILE \
+          -Dbrowser=${{ matrix.browser }} \
+          -Dallure.results.directory=allure-results
+
+    - name: Generate Allure Report
+      if: always()
+      run: mvn allure:report
+
+    - name: Upload Allure Report
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: allure-report-${{ matrix.browser }}
+        path: target/allure-report/
+
+    - name: Upload Extent Report
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: extent-reports-${{ matrix.browser }}
+        path: extent-reports/
+
+    - name: Upload Cucumber Reports
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: cucumber-reports-${{ matrix.browser }}
+        path: target/cucumber-reports/
+
+    - name: Upload Screenshots
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: screenshots-${{ matrix.browser }}
+        path: screenshots/
+
+    - name: Upload Logs
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: logs-${{ matrix.browser }}
+        path: logs/
+
+  allure-report:
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Download All Reports
+      uses: actions/download-artifact@v3
+      with:
+        path: all-artifacts/
+
+    - name: Deploy Allure Report to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./all-artifacts
+        publish_branch: gh-pages
+        force_orphan: true

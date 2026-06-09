@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extentreports>
+    <configuration>
+        <reportTheme>STANDARD</reportTheme>
+        <documentTitle>Adactin Hotel Automation Report</documentTitle>
+        <reportName>Hybrid Framework Test Report</reportName>
+        <timeStampFormat>MMM dd, yyyy HH:mm:ss</timeStampFormat>
+        <encoding>UTF-8</encoding>
+        <js>document.title = 'Adactin Hotel Automation Report';</js>
+        <protocol>https</protocol>
+    </configuration>
+</extentreports>
